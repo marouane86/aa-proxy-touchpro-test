@@ -1,0 +1,246 @@
+name: Build Evoque Touch Pro test image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Decode and verify the source patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d <<'TOUCHPRO_PATCH' > touchpro-level31.patch
+          LS0tIGEvUkVBRE1FLm1kCisrKyBiL1JFQURNRS5tZApAQCAtMjgyLDYgKzI4Miw3IEBACiB8IGBt
+          YXhfZGlzcGxheV9saW5lc2AsIGBtYXhfbGluZV9jaGFyc2AgfCBgMTRgLCBgNDJgIHwgVHJ1bmNh
+          dGlvbiBsaW1pdHMgfAogfCBgaDI2NF9lbmNvZGVyX3FwYCB8IGAyNmAgfCBGaXhlZCBxdWFudGl6
+          ZXIgKDAtNTEpOyBsb3dlciA9IGJldHRlciBxdWFsaXR5IGFuZCBoaWdoZXIgYml0cmF0ZSB8CiB8
+          IGBoMjY0X2VuY29kZXJfZ29wYCB8IGA2MDBgIHwgS2V5ZnJhbWUgaW50ZXJ2YWwgaW4gZnJhbWVz
+          IChleHRyYSBJRFJzIGFyZSBzdGlsbCBwcm9kdWNlZCBvbiBkZW1hbmQpIHwKK3wgYGgyNjRfZW5j
+          b2Rlcl9sZXZlbF8zMWAgfCBgZmFsc2VgIHwgRXhwZXJpbWVudGFsIFY0TDIgY29tcGF0aWJpbGl0
+          eSB0ZXN0OiByZXF1ZXN0IEguMjY0IExldmVsIDMuMSBmb3IgdXAgdG8gMTI4MMOXNzIwIHdpdGgg
+          YGNhcF92aWRlb19mcHNfdG9fMzAgPSB0cnVlYC4gUmVjb25uZWN0IGFmdGVyIGNoYW5naW5nLCBh
+          bmQgY2hlY2sgdGhlIGxvZ2dlZCBhY3R1YWwgU1BTIGBsZXZlbF9pZGNgLiBObyBiaXRyYXRlIG9y
+          IGltYWdlIHByb2Nlc3NpbmcgY2hhbmdlcy4gfAogfCBgb25seV9tYWluX2Rpc3BsYXlgIHwgYHRy
+          dWVgIHwgQXBwbHkgb25seSB0byB0aGUgbWFpbiBkaXNwbGF5OyBgZmFsc2VgIHNob3dzIHRoaXMg
+          b3ZlcmxheSBhbHNvIG9uIHRoZSBjbHVzdGVyL2F1eGlsaWFyeSBkaXNwbGF5cyB0aGF0IGhhdmUg
+          bm8gW292ZXJsYXkgZmlsZSBvZiB0aGVpciBvd25dKCNvdmVybGF5LW9uLWNsdXN0ZXItYW5kLWF1
+          eGlsaWFyeS1kaXNwbGF5cykgfAogfCBgY2FwX3ZpZGVvX2Zwc190b18zMGAgfCBgdHJ1ZWAgfCBD
+          YXAgYFZJREVPX0ZQU182MGAgdG8gMzAgaW4gdGhlIGBTZXJ2aWNlRGlzY292ZXJ5UmVzcG9uc2Vg
+          IHdoaWxlIHRoZSBvdmVybGF5IGlzIGVuYWJsZWQgfAogCi0tLSBhL3NyYy9vdmVybGF5LnJzCisr
+          KyBiL3NyYy9vdmVybGF5LnJzCkBAIC0yODMsNiArMjgzLDkgQEAKICAgICBwdWIgaDI2NF9lbmNv
+          ZGVyX3FwOiB1OCwKICAgICAjW3NlcmRlKGFsaWFzID0gIkgyNjRfRU5DT0RFUl9HT1AiKV0KICAg
+          ICBwdWIgaDI2NF9lbmNvZGVyX2dvcDogdTMyLAorICAgIC8vLyBPcHQtaW4gdGVzdCBmb3IgNzIw
+          cDMwIGhlYWQgdW5pdHMgd2hpY2ggcmVqZWN0IHRoZSBkcml2ZXIgZGVmYXVsdCBILjI2NCBsZXZl
+          bC4KKyAgICAjW3NlcmRlKGFsaWFzID0gIkgyNjRfRU5DT0RFUl9MRVZFTF8zMSIpXQorICAgIHB1
+          YiBoMjY0X2VuY29kZXJfbGV2ZWxfMzE6IGJvb2wsCiAgICAgI1tzZXJkZShhbGlhcyA9ICJPTkxZ
+          X01BSU5fRElTUExBWSIpXQogICAgIHB1YiBvbmx5X21haW5fZGlzcGxheTogYm9vbCwKICAgICAj
+          W3NlcmRlKGFsaWFzID0gIkNBUF9WSURFT19GUFNfVE9fMzAiKV0KQEAgLTMyMSw2ICszMjQsNyBA
+          QAogICAgICAgICAgICAgdGV4dF9zaGFkb3dfcmdiOiBURVhUX1NIQURPV19SR0IsCiAgICAgICAg
+          ICAgICBoMjY0X2VuY29kZXJfcXA6IEgyNjRfRU5DT0RFUl9RUCwKICAgICAgICAgICAgIGgyNjRf
+          ZW5jb2Rlcl9nb3A6IEgyNjRfRU5DT0RFUl9HT1AsCisgICAgICAgICAgICBoMjY0X2VuY29kZXJf
+          bGV2ZWxfMzE6IGZhbHNlLAogICAgICAgICAgICAgb25seV9tYWluX2Rpc3BsYXk6IE9OTFlfTUFJ
+          Tl9ESVNQTEFZLAogICAgICAgICAgICAgY2FwX3ZpZGVvX2Zwc190b18zMDogQ0FQX1ZJREVPX0ZQ
+          U19UT18zMCwKICAgICAgICAgICAgIHRleHQ6IFN0cmluZzo6bmV3KCksCkBAIC04MDIsNyArODA2
+          LDcgQEAKICAgICBkaXNwbGF5X3R5cGU6IERpc3BsYXlUeXBlLAogICAgIGVuY29kZXI6IE9wdGlv
+          bjxFbmNvZGVyQmFja2VuZD4sCiAgICAgZW5jb2Rlcl9kaW1zOiBPcHRpb248KHVzaXplLCB1c2l6
+          ZSk+LAotICAgIGVuY29kZXJfcXBfZ29wOiBPcHRpb248KHU4LCB1MzIpPiwKKyAgICBlbmNvZGVy
+          X3BhcmFtczogT3B0aW9uPCh1OCwgdTMyLCBib29sKT4sCiAgICAgZW1pdHRlZF9lbmNvZGVyX2Nv
+          ZGVjX2NvbmZpZzogYm9vbCwKICAgICBmb3JjZV9uZXh0X2tleWZyYW1lOiBib29sLAogICAgIGZy
+          YW1lc19wcm9jZXNzZWQ6IHU2NCwKQEAgLTgyMSw3ICs4MjUsNyBAQAogICAgICAgICAgICAgZGlz
+          cGxheV90eXBlLAogICAgICAgICAgICAgZW5jb2RlcjogTm9uZSwKICAgICAgICAgICAgIGVuY29k
+          ZXJfZGltczogTm9uZSwKLSAgICAgICAgICAgIGVuY29kZXJfcXBfZ29wOiBOb25lLAorICAgICAg
+          ICAgICAgZW5jb2Rlcl9wYXJhbXM6IE5vbmUsCiAgICAgICAgICAgICBlbWl0dGVkX2VuY29kZXJf
+          Y29kZWNfY29uZmlnOiBmYWxzZSwKICAgICAgICAgICAgIGZvcmNlX25leHRfa2V5ZnJhbWU6IGZh
+          bHNlLAogICAgICAgICAgICAgZnJhbWVzX3Byb2Nlc3NlZDogMCwKQEAgLTgzOCw3ICs4NDIsNyBA
+          QAogICAgIGZuIHJlc2V0X2VuY29kZXIoJm11dCBzZWxmKSB7CiAgICAgICAgIHNlbGYuZW5jb2Rl
+          ciA9IE5vbmU7CiAgICAgICAgIHNlbGYuZW5jb2Rlcl9kaW1zID0gTm9uZTsKLSAgICAgICAgc2Vs
+          Zi5lbmNvZGVyX3FwX2dvcCA9IE5vbmU7CisgICAgICAgIHNlbGYuZW5jb2Rlcl9wYXJhbXMgPSBO
+          b25lOwogICAgICAgICBzZWxmLmVtaXR0ZWRfZW5jb2Rlcl9jb2RlY19jb25maWcgPSBmYWxzZTsK
+          ICAgICAgICAgc2VsZi5mb3JjZV9uZXh0X2tleWZyYW1lID0gdHJ1ZTsKICAgICAgICAgc2VsZi5v
+          dXRfZnJhbWVfbnVtID0gMDsKQEAgLTg1NSwxMiArODU5LDEzIEBACiAgICAgICAgIGhlaWdodDog
+          dXNpemUsCiAgICAgICAgIHFwOiB1OCwKICAgICAgICAgZ29wOiB1MzIsCisgICAgICAgIGxldmVs
+          XzMxOiBib29sLAogICAgICkgLT4gYm9vbCB7CiAgICAgICAgIGxldCBkaW1zID0gKHdpZHRoLCBo
+          ZWlnaHQpOwotICAgICAgICBsZXQgcXBfZ29wID0gKHFwLmNsYW1wKDAsIDUxKSwgZ29wLm1heCgx
+          KSk7CisgICAgICAgIGxldCBxcF9nb3AgPSAocXAuY2xhbXAoMCwgNTEpLCBnb3AubWF4KDEpLCBs
+          ZXZlbF8zMSk7CiAgICAgICAgIGlmIHNlbGYuZW5jb2Rlci5pc19ub25lKCkKICAgICAgICAgICAg
+          IHx8IHNlbGYuZW5jb2Rlcl9kaW1zICE9IFNvbWUoZGltcykKLSAgICAgICAgICAgIHx8IHNlbGYu
+          ZW5jb2Rlcl9xcF9nb3AgIT0gU29tZShxcF9nb3ApCisgICAgICAgICAgICB8fCBzZWxmLmVuY29k
+          ZXJfcGFyYW1zICE9IFNvbWUocXBfZ29wKQogICAgICAgICB7CiAgICAgICAgICAgICAvLyBSZWxl
+          YXNlIHRoZSBwcmV2aW91cyBlbmNvZGVyIGZpcnN0OiBoYXJkd2FyZSBjb2RlY3MgaGF2ZSBhIGxp
+          bWl0ZWQgbnVtYmVyIG9mCiAgICAgICAgICAgICAvLyBjaGFubmVscyAoZS5nLiBvbmUgb24gdGhl
+          IFNvcGhnbyBDVkkgd2l0aCB0aGUgZGVmYXVsdCBgTWF4VmVuY0Nobk51bT0xYCksIHNvIHRoZQpA
+          QCAtODY5LDEyICs4NzQsMTMgQEAKICAgICAgICAgICAgIGxldCBtdXQgZW5jX2JhY2tlbmQgPSBO
+          b25lOwogICAgICAgICAgICAgaWYgbGV0IE9rKGRldmljZXMpID0gU0VTU0lPTl9WNEwyX0RFVklD
+          RVMubG9jaygpIHsKICAgICAgICAgICAgICAgICBpZiBsZXQgU29tZShkZXZzKSA9IGRldmljZXMu
+          YXNfcmVmKCkgewotICAgICAgICAgICAgICAgICAgICBtYXRjaCBjcmF0ZTo6djRsMl9tMm06OlY0
+          bDJNMm1FbmNvZGVyOjpuZXcoCisgICAgICAgICAgICAgICAgICAgIG1hdGNoIGNyYXRlOjp2NGwy
+          X20ybTo6VjRsMk0ybUVuY29kZXI6Om5ld193aXRoX2xldmVsXzMxKAogICAgICAgICAgICAgICAg
+          ICAgICAgICAgJmRldnMuZW5jb2Rlcl9wYXRoLAogICAgICAgICAgICAgICAgICAgICAgICAgd2lk
+          dGgsCiAgICAgICAgICAgICAgICAgICAgICAgICBoZWlnaHQsCiAgICAgICAgICAgICAgICAgICAg
+          ICAgICBxcF9nb3AuMCwKICAgICAgICAgICAgICAgICAgICAgICAgIHFwX2dvcC4xLAorICAgICAg
+          ICAgICAgICAgICAgICAgICAgcXBfZ29wLjIsCiAgICAgICAgICAgICAgICAgICAgICkgewogICAg
+          ICAgICAgICAgICAgICAgICAgICAgT2sodjRsMl9lbmMpID0+IHsKICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICBpbmZvISgKQEAgLTkzMyw3ICs5MzksNyBAQAogICAgICAgICAgICAgbGV0IGRp
+          bXNfY2hhbmdlZCA9IHNlbGYuZW5jb2Rlcl9kaW1zICE9IFNvbWUoZGltcyk7CiAgICAgICAgICAg
+          ICBzZWxmLmVuY29kZXIgPSBlbmNfYmFja2VuZDsKICAgICAgICAgICAgIHNlbGYuZW5jb2Rlcl9k
+          aW1zID0gU29tZShkaW1zKTsKLSAgICAgICAgICAgIHNlbGYuZW5jb2Rlcl9xcF9nb3AgPSBTb21l
+          KHFwX2dvcCk7CisgICAgICAgICAgICBzZWxmLmVuY29kZXJfcGFyYW1zID0gU29tZShxcF9nb3Ap
+          OwogICAgICAgICAgICAgaWYgZGltc19jaGFuZ2VkIHsKICAgICAgICAgICAgICAgICBzZWxmLmVt
+          aXR0ZWRfZW5jb2Rlcl9jb2RlY19jb25maWcgPSBmYWxzZTsKICAgICAgICAgICAgIH0KQEAgLTE2
+          NTUsOCArMTY2MSwxNCBAQAogICAgICAgICBpZiBsZXQgU29tZShzdGF0ZSkgPSBtYXAuZ2V0X211
+          dCgmY2hhbm5lbCkgewogICAgICAgICAgICAgc3RhdGUucmVzZXRfZW5jb2RlcigpOwogICAgICAg
+          ICAgICAgaWYgbGV0IFNvbWUoKHcsIGgpKSA9IHBhcnNlZF9kaW1zIHsKLSAgICAgICAgICAgICAg
+          ICBsZXQgXyA9Ci0gICAgICAgICAgICAgICAgICAgIHN0YXRlLmVuc3VyZV9lbmNvZGVyKGNoYW5u
+          ZWwsIHcsIGgsIGNmZy5oMjY0X2VuY29kZXJfcXAsIGNmZy5oMjY0X2VuY29kZXJfZ29wKTsKKyAg
+          ICAgICAgICAgICAgICBsZXQgXyA9IHN0YXRlLmVuc3VyZV9lbmNvZGVyKAorICAgICAgICAgICAg
+          ICAgICAgICBjaGFubmVsLAorICAgICAgICAgICAgICAgICAgICB3LAorICAgICAgICAgICAgICAg
+          ICAgICBoLAorICAgICAgICAgICAgICAgICAgICBjZmcuaDI2NF9lbmNvZGVyX3FwLAorICAgICAg
+          ICAgICAgICAgICAgICBjZmcuaDI2NF9lbmNvZGVyX2dvcCwKKyAgICAgICAgICAgICAgICAgICAg
+          Y2ZnLmgyNjRfZW5jb2Rlcl9sZXZlbF8zMSAmJiBjZmcuY2FwX3ZpZGVvX2Zwc190b18zMCwKKyAg
+          ICAgICAgICAgICAgICApOwogICAgICAgICAgICAgfQogICAgICAgICB9CiAgICAgfQpAQCAtMjEz
+          Myw2ICsyMTQ1LDcgQEAKICAgICAgICAgZnJhbWVfaCwKICAgICAgICAgY2ZnLmgyNjRfZW5jb2Rl
+          cl9xcCwKICAgICAgICAgY2ZnLmgyNjRfZW5jb2Rlcl9nb3AsCisgICAgICAgIGNmZy5oMjY0X2Vu
+          Y29kZXJfbGV2ZWxfMzEgJiYgY2ZnLmNhcF92aWRlb19mcHNfdG9fMzAsCiAgICAgKSB7CiAgICAg
+          ICAgIHJldHVybiAodmVjIVtmYWxsYmFja19mcmFtZV9kYXRhXSwgZmFsc2UpOwogICAgIH0KQEAg
+          LTQzNjIsNiArNDM3NSwxNCBAQAogICAgIH0KIAogICAgICNbdGVzdF0KKyAgICBmbiB0ZXN0X2gy
+          NjRfbGV2ZWxfMzFfaXNfb3B0X2luKCkgeworICAgICAgICBsZXQgKGRlZmF1bHRfY2ZnLCBfKSA9
+          IHBhcnNlX292ZXJsYXlfcGF5bG9hZChyIyJ7InRleHQiOiIifSIjKTsKKyAgICAgICAgYXNzZXJ0
+          ISghZGVmYXVsdF9jZmcuaDI2NF9lbmNvZGVyX2xldmVsXzMxKTsKKyAgICAgICAgbGV0IChvcHRf
+          aW5fY2ZnLCBfKSA9IHBhcnNlX292ZXJsYXlfcGF5bG9hZChyIyJ7ImgyNjRfZW5jb2Rlcl9sZXZl
+          bF8zMSI6dHJ1ZX0iIyk7CisgICAgICAgIGFzc2VydCEob3B0X2luX2NmZy5oMjY0X2VuY29kZXJf
+          bGV2ZWxfMzEpOworICAgIH0KKworICAgICNbdGVzdF0KICAgICBmbiB0ZXN0X2xlZ2FjeV9tYXJn
+          aW5zX3N0aWxsX3dvcmsoKSB7CiAgICAgICAgIC8vIE9sZCBjb25maWcgd2l0aG91dCBhbnkgb2Yg
+          dGhlIG5ldyBrZXlzOiBib3R0b20tcmlnaHQgd2l0aCB0aGUgbGVnYWN5IG1hcmdpbnMKICAgICAg
+          ICAgbGV0IChjZmcsIF8pID0gcGFyc2Vfb3ZlcmxheV9wYXlsb2FkKAotLS0gYS9zcmMvdjRsMl9t
+          Mm0ucnMKKysrIGIvc3JjL3Y0bDJfbTJtLnJzCkBAIC03Nyw4ICs3Nyw5IEBACiBwdWIgY29uc3Qg
+          VjRMMl9NUEVHX1ZJREVPX0gyNjRfUFJPRklMRV9NQUlOOiBpMzIgPSAyOwogcHViIGNvbnN0IFY0
+          TDJfTVBFR19WSURFT19IMjY0X1BST0ZJTEVfSElHSDogaTMyID0gNDsKIAotcHViIGNvbnN0IFY0
+          TDJfTVBFR19WSURFT19IMjY0X0xFVkVMXzNfMTogaTMyID0gNTsKLXB1YiBjb25zdCBWNEwyX01Q
+          RUdfVklERU9fSDI2NF9MRVZFTF80XzA6IGkzMiA9IDc7CisvLyBMaW51eCBpbmNsdWRlL3VhcGkv
+          bGludXgvdjRsMi1jb250cm9scy5oIHVzZXMgOSBhbmQgMTEsIG5vdCBTUFMgbGV2ZWxfaWRjLgor
+          cHViIGNvbnN0IFY0TDJfTVBFR19WSURFT19IMjY0X0xFVkVMXzNfMTogaTMyID0gOTsKK3B1YiBj
+          b25zdCBWNEwyX01QRUdfVklERU9fSDI2NF9MRVZFTF80XzA6IGkzMiA9IDExOwogCiAvLyA9PT09
+          PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09
+          PT09PT09PT09PT09PT09CiAvLyBWNEwyIFNUUlVDVFMgKG1hdGNoaW5nIExpbnV4IGtlcm5lbCBV
+          QVBJKQpAQCAtMTI2Miw4ICsxMjYzLDE5IEBACiAgICAgICAgIHBhdGg6ICZQYXRoLAogICAgICAg
+          ICB3aWR0aDogdXNpemUsCiAgICAgICAgIGhlaWdodDogdXNpemUsCisgICAgICAgIHFwOiB1OCwK
+          KyAgICAgICAgZ29wOiB1MzIsCisgICAgKSAtPiBSZXN1bHQ8U2VsZiwgc3RkOjppbzo6RXJyb3I+
+          IHsKKyAgICAgICAgU2VsZjo6bmV3X3dpdGhfbGV2ZWxfMzEocGF0aCwgd2lkdGgsIGhlaWdodCwg
+          cXAsIGdvcCwgZmFsc2UpCisgICAgfQorCisgICAgcHViIGZuIG5ld193aXRoX2xldmVsXzMxKAor
+          ICAgICAgICBwYXRoOiAmUGF0aCwKKyAgICAgICAgd2lkdGg6IHVzaXplLAorICAgICAgICBoZWln
+          aHQ6IHVzaXplLAogICAgICAgICBfcXA6IHU4LAogICAgICAgICBnb3A6IHUzMiwKKyAgICAgICAg
+          bGV2ZWxfMzE6IGJvb2wsCiAgICAgKSAtPiBSZXN1bHQ8U2VsZiwgc3RkOjppbzo6RXJyb3I+IHsK
+          ICAgICAgICAgbGV0IGZpbGUgPSBPcGVuT3B0aW9uczo6bmV3KCkKICAgICAgICAgICAgIC5yZWFk
+          KHRydWUpCkBAIC0xMzg2LDYgKzEzOTgsMjggQEAKICAgICAgICAgY3RybC52YWx1ZSA9IDRfMDAw
+          XzAwMDsKICAgICAgICAgbGV0IF8gPSB4aW9jdGwoZmQsIFZJRElPQ19TX0NUUkwsICZtdXQgY3Ry
+          bCk7CiAKKyAgICAgICAgLy8gRXhwZXJpbWVudGFsIGFuZCBvcHQtaW46IHJlcXVlc3QgYSBnZW51
+          aW5lIGVuY29kZXIgbGV2ZWwsIG5vdCBqdXN0IGEgcmV3cml0dGVuIFNQUy4KKyAgICAgICAgLy8g
+          VGhlIGNhbGxlciBhbHNvIHJlcXVpcmVzIHRoZSBvdmVybGF5IDMwIEZQUyBjYXA7IGxlYXZlIGxh
+          cmdlciBmb3JtYXRzIHVudG91Y2hlZC4KKyAgICAgICAgaWYgbGV2ZWxfMzEgeworICAgICAgICAg
+          ICAgaWYgd2lkdGggPD0gMTI4MCAmJiBoZWlnaHQgPD0gNzIwIHsKKyAgICAgICAgICAgICAgICBj
+          dHJsLmlkID0gVjRMMl9DSURfTVBFR19WSURFT19IMjY0X0xFVkVMOworICAgICAgICAgICAgICAg
+          IGN0cmwudmFsdWUgPSBWNEwyX01QRUdfVklERU9fSDI2NF9MRVZFTF8zXzE7CisgICAgICAgICAg
+          ICAgICAgaWYgeGlvY3RsKGZkLCBWSURJT0NfU19DVFJMLCAmbXV0IGN0cmwpID09IDAgeworICAg
+          ICAgICAgICAgICAgICAgICBpbmZvISgidjRsMl9tMm06IFRvdWNoIFBybyB0ZXN0OiBILjI2NCBM
+          ZXZlbCAzLjEgcmVxdWVzdCBhY2NlcHRlZCIpOworICAgICAgICAgICAgICAgIH0gZWxzZSB7Cisg
+          ICAgICAgICAgICAgICAgICAgIHdhcm4hKAorICAgICAgICAgICAgICAgICAgICAgICAgInY0bDJf
+          bTJtOiBUb3VjaCBQcm8gdGVzdDogSC4yNjQgTGV2ZWwgMy4xIHJlcXVlc3QgcmVqZWN0ZWQ6IHt9
+          IiwKKyAgICAgICAgICAgICAgICAgICAgICAgIHN0ZDo6aW86OkVycm9yOjpsYXN0X29zX2Vycm9y
+          KCkKKyAgICAgICAgICAgICAgICAgICAgKTsKKyAgICAgICAgICAgICAgICB9CisgICAgICAgICAg
+          ICB9IGVsc2UgeworICAgICAgICAgICAgICAgIHdhcm4hKAorICAgICAgICAgICAgICAgICAgICAi
+          djRsMl9tMm06IFRvdWNoIFBybyB0ZXN0OiBpZ25vcmluZyBMZXZlbCAzLjEgZm9yIHt9eHt9IiwK
+          KyAgICAgICAgICAgICAgICAgICAgd2lkdGgsIGhlaWdodAorICAgICAgICAgICAgICAgICk7Cisg
+          ICAgICAgICAgICB9CisgICAgICAgIH0KKwogICAgICAgICAvLyA0LiBSZXF1ZXN0IGFuZCBtYXAg
+          T1VUUFVUIGJ1ZmZlcnMKICAgICAgICAgbGV0IG11dCByZXFfb3V0ID0gdjRsMl9yZXF1ZXN0YnVm
+          ZmVyczo6ZGVmYXVsdCgpOwogICAgICAgICByZXFfb3V0LmNvdW50ID0gNjsKQEAgLTE0NzcsNiAr
+          MTUxMSwxOSBAQAogICAgICAgICAgICAgICAgICAgICAgICAgc3BzX3Bwcy5sZW4oKSwKICAgICAg
+          ICAgICAgICAgICAgICAgICAgIGVuY29kZXIucGF0aC5kaXNwbGF5KCkKICAgICAgICAgICAgICAg
+          ICAgICAgKTsKKyAgICAgICAgICAgICAgICAgICAgaWYgbGV2ZWxfMzEgeworICAgICAgICAgICAg
+          ICAgICAgICAgICAgaWYgbGV0IFNvbWUoc3BzKSA9IHNwbGl0X2FubmV4X2JfbmFscygmc3BzX3Bw
+          cykKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICAuaW50b19pdGVyKCkKKyAgICAgICAgICAg
+          ICAgICAgICAgICAgICAgICAuZmluZCh8bmFsfCBuYWwubGVuKCkgPj0gNCAmJiAobmFsWzBdICYg
+          MHgxRikgPT0gNykKKyAgICAgICAgICAgICAgICAgICAgICAgIHsKKyAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICBpbmZvISgidjRsMl9tMm06IFRvdWNoIFBybyB0ZXN0OiBTUFMgbGV2ZWxfaWRj
+          PXt9Iiwgc3BzWzNdKTsKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICBpZiBzcHNbM10gIT0g
+          MzEgeworICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB3YXJuISgKKyAgICAgICAgICAg
+          ICAgICAgICAgICAgICAgICAgICAgICAgICJ2NGwyX20ybTogVG91Y2ggUHJvIHRlc3Q6IGVuY29k
+          ZXIgZGlkIG5vdCBlbWl0IExldmVsIDMuMSIKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgKTsKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CisgICAgICAgICAgICAgICAgICAg
+          ICAgICB9CisgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgZW5jb2Rl
+          ci5oZWFkZXJfYnl0ZXMgPSBzcHNfcHBzOwogICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAg
+          IH0KQEAgLTE3ODQsNiArMTgzMSwxMiBAQAogICAgIHVzZSBzdXBlcjo6KjsKIAogICAgICNbdGVz
+          dF0KKyAgICBmbiB0ZXN0X2gyNjRfbGV2ZWxfbWVudV92YWx1ZXMoKSB7CisgICAgICAgIGFzc2Vy
+          dF9lcSEoVjRMMl9NUEVHX1ZJREVPX0gyNjRfTEVWRUxfM18xLCA5KTsKKyAgICAgICAgYXNzZXJ0
+          X2VxIShWNEwyX01QRUdfVklERU9fSDI2NF9MRVZFTF80XzAsIDExKTsKKyAgICB9CisKKyAgICAj
+          W3Rlc3RdCiAgICAgZm4gdGVzdF92NGwyX3N0cnVjdF9zaXplcygpIHsKICAgICAgICAgYXNzZXJ0
+          X2VxIShzdGQ6Om1lbTo6c2l6ZV9vZjo6PHY0bDJfY2FwYWJpbGl0eT4oKSwgMTA0KTsKICAgICAg
+          ICAgYXNzZXJ0X2VxIShzdGQ6Om1lbTo6c2l6ZV9vZjo6PHY0bDJfZm10ZGVzYz4oKSwgNjQpOwo=
+          TOUCHPRO_PATCH
+          echo '1d89a51e84af15b5491ba0398daf2c142ab6e972d802ccd45b70459acc439489  touchpro-level31.patch' | sha256sum -c -
+
+      - name: Verify the patch against the exact aa-proxy-rs source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/aa-proxy/aa-proxy-rs.git source-check
+          git -C source-check checkout --detach 3811110451e6f23edba7c1931f83c7ed53bd65ad
+          git -C source-check apply --check "$PWD/touchpro-level31.patch"
+          rm -rf source-check
+
+      - name: Get the exact official Buildroot board recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/aa-proxy/buildroot.git buildroot-project
+          git -C buildroot-project checkout --detach 969785553f8a4882b3c6f6d021c70c04cbc0a038
+          git -C buildroot-project submodule update --init --recursive
+          cd buildroot-project
+          pkg=external/package/aa-proxy-rs
+          sed -i 's|^AA_PROXY_RS_VERSION = .*|AA_PROXY_RS_VERSION = 3811110451e6f23edba7c1931f83c7ed53bd65ad|' "$pkg/aa-proxy-rs.mk"
+          grep -Fx 'AA_PROXY_RS_VERSION = 3811110451e6f23edba7c1931f83c7ed53bd65ad' "$pkg/aa-proxy-rs.mk"
+          cp ../touchpro-level31.patch "$pkg/9999-touchpro-level31.patch"
+
+      - name: Build official container
+        working-directory: buildroot-project
+        shell: bash
+        run: CONTAINER_ENGINE=docker ./docker-dev.sh build
+
+      - name: Build Pi Zero 2 W image
+        working-directory: buildroot-project
+        shell: bash
+        run: CONTAINER_ENGINE=docker ./docker-dev.sh rpi02w --rmwork
+
+      - name: Verify and package the ARM64 test image
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=buildroot-project/buildroot/output/rpi02w
+          mkdir -p artifacts
+          test -s "$out/images/sdcard.img"
+          test -s "$out/target/usr/bin/aa-proxy-rs"
+          readelf -h "$out/target/usr/bin/aa-proxy-rs" | grep -E 'Machine:.*AArch64'
+          grep -aFq 'Touch Pro test: H.264 Level 3.1 request accepted' "$out/target/usr/bin/aa-proxy-rs"
+          cp "$out/target/usr/bin/aa-proxy-rs" artifacts/aa-proxy-rs-touchpro
+          xz -T2 -1 -c "$out/images/sdcard.img" > artifacts/rpi02w-touchpro-stage1.img.xz
+          (cd artifacts && sha256sum aa-proxy-rs-touchpro rpi02w-touchpro-stage1.img.xz > SHA256SUMS.txt)
+
+      - name: Upload firmware and checksum
+        uses: actions/upload-artifact@v7
+        with:
+          name: touchpro-stage1-rpi02w
+          path: artifacts/
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: touchpro-stage1-build-log
+          path: buildroot-project/buildroot/output/rpi02w/build.log
+          if-no-files-found: warn
